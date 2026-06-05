@@ -1,0 +1,20 @@
+{
+  "name": "donbuche/layout-builder-import-export",
+  "description": "Drupal module to export and quick-edit Layout Builder block content and nested paragraph text.",
+  "type": "drupal-module",
+  "license": "GPL-2.0-or-later",
+  "require": {
+    "php": "^8.1",
+    "drupal/core": "^10 || ^11"
+  },
+  "autoload": {
+    "psr-4": {
+      "Drupal\\layout_builder_import_export\\": "src/"
+    }
+  },
+  "extra": {
+    "drupal": {
+      "package": "Custom"
+    }
+  }
+}
