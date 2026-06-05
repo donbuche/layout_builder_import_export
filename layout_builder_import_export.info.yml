@@ -1,0 +1,9 @@
+name: Layout Builder Import Export
+type: module
+description: 'Exports and quick-edits the text content of Layout Builder block_content entities and their paragraph trees.'
+package: Custom
+version: 1.0.0
+core_version_requirement: ^10 || ^11
+dependencies:
+  - drupal:layout_builder
+  - drupal:block_content

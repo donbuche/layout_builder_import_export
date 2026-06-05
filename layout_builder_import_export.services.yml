@@ -1,0 +1,3 @@
+services:
+  layout_builder_import_export.block_text_exporter:
+    class: Drupal\layout_builder_import_export\Service\BlockTextExporter

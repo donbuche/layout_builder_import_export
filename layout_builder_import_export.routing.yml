@@ -1,0 +1,39 @@
+layout_builder_import_export.block_quick_edit:
+  path: '/block/{block_content}/quick-edit'
+  defaults:
+    _form: '\Drupal\layout_builder_import_export\Form\BlockQuickEditForm'
+    _title: 'Quick Edit'
+  requirements:
+    _permission: 'administer site configuration'
+    block_content: \d+
+  options:
+    _admin_route: TRUE
+    parameters:
+      block_content:
+        type: entity:block_content
+
+layout_builder_import_export.block_export:
+  path: '/admin/content/layout-builder-export/block/{block_content}'
+  defaults:
+    _controller: '\Drupal\layout_builder_import_export\Controller\LayoutBuilderExportController::export'
+    _title: 'Layout Builder Block Export'
+  requirements:
+    _permission: 'administer site configuration'
+    block_content: \d+
+  options:
+    parameters:
+      block_content:
+        type: entity:block_content
+
+layout_builder_import_export.block_debug:
+  path: '/admin/content/layout-builder-export-debug/block/{block_content}'
+  defaults:
+    _controller: '\Drupal\layout_builder_import_export\Controller\LayoutBuilderExportController::debug'
+    _title: 'Layout Builder Block Export – Debug'
+  requirements:
+    _permission: 'administer site configuration'
+    block_content: \d+
+  options:
+    parameters:
+      block_content:
+        type: entity:block_content
