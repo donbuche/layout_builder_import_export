@@ -1,0 +1,6 @@
+# Quick Edit tab on the main block edit page (alongside Edit / Translate / Delete).
+layout_builder_import_export.block_quick_edit_task:
+  title: 'Quick Edit'
+  route_name: layout_builder_import_export.block_quick_edit
+  base_route: entity.block_content.canonical
+  weight: 10
