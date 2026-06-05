@@ -1,5 +1,5 @@
 {
-  "name": "donbuche/layout-builder-import-export",
+  "name": "donbuche/layout_builder_import_export",
   "description": "Drupal module to export and quick-edit Layout Builder block content and nested paragraph text.",
   "type": "drupal-module",
   "license": "MIT",
