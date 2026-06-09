@@ -713,9 +713,10 @@ class BlockQuickEditForm extends FormBase {
           continue;
         }
 
-        // Defence-in-depth: verify the current user can edit this entity even
-        // though the route already requires 'administer site configuration'.
-        if (!$entity->access('update', $this->currentUser())) {
+        // Defence-in-depth: verify the current user can edit the parent
+        // block_content. Paragraph entities have no access handler of their own
+        // and return FALSE by default, so we skip the check for them.
+        if ($entityType === 'block_content' && !$entity->access('update', $this->currentUser())) {
           $this->messenger()->addError($this->t('Access denied when trying to update entity @type @id.', [
             '@type' => $entityType,
             '@id'   => (int) $entityId,

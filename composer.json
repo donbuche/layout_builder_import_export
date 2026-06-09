@@ -1,0 +1,16 @@
+{
+  "name": "donbuche/layout_builder_import_export",
+  "description": "Drupal module to export and quick-edit Layout Builder block content and nested paragraph text.",
+  "type": "drupal-module",
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "Berta Nicolau Colomer",
+      "email": "berta.nicolau@tothomweb.com"
+    }
+  ],
+  "require": {
+    "php": "^8.4",
+    "drupal/core": "^11"
+  }
+}
