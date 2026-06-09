@@ -689,6 +689,7 @@ class BlockQuickEditForm extends FormBase {
   private function persistItems(array $pairs, string $langcode): void {
     $saved  = 0;
     $errors = 0;
+    $logger = \Drupal::logger('layout_builder_import_export');
 
     foreach ($pairs as $pair) {
       if ($pair['value'] === '') {
@@ -709,14 +710,17 @@ class BlockQuickEditForm extends FormBase {
         $entity = $this->entityTypeManager->getStorage($entityType)->load((int) $entityId);
 
         if (!$entity instanceof ContentEntityInterface || !$entity->hasField($fieldName)) {
+          $logger->error('Quick Edit: could not load or field missing. ID: @id', ['@id' => $pair['id']]);
           $errors++;
           continue;
         }
 
-        // Defence-in-depth: verify the current user can edit the parent
-        // block_content. Paragraph entities have no access handler of their own
-        // and return FALSE by default, so we skip the check for them.
+        // Defence-in-depth: check update access only on block_content entities.
+        // Paragraph entities delegate access to their parent block and do not have
+        // an independent access controller — checking access on them returns FALSE
+        // even for administrators, causing saves to silently fail.
         if ($entityType === 'block_content' && !$entity->access('update', $this->currentUser())) {
+          $logger->error('Quick Edit: access denied. ID: @id', ['@id' => $pair['id']]);
           $this->messenger()->addError($this->t('Access denied when trying to update entity @type @id.', [
             '@type' => $entityType,
             '@id'   => (int) $entityId,
@@ -726,14 +730,25 @@ class BlockQuickEditForm extends FormBase {
         }
 
         $entity    = $this->resolveTranslation($entity, $langcode);
-        $fieldItem = $entity->get($fieldName)->get((int) $delta);
+        $fieldList = $entity->get($fieldName);
+        $fieldItem = $fieldList->get((int) $delta);
 
+        // When resolveTranslation() creates a brand-new translation via
+        // addTranslation(), the field list is empty — the item at delta 0 does
+        // not exist yet. Fall back to the untranslated source only to read the
+        // current text format so we can preserve it.
         if ($fieldItem === NULL) {
-          $errors++;
-          continue;
+          $sourceItem = $entity->getUntranslated()->get($fieldName)->get((int) $delta);
+          if ($sourceItem === NULL) {
+            $logger->error('Quick Edit: delta not found on source entity. ID: @id', ['@id' => $pair['id']]);
+            $errors++;
+            continue;
+          }
+          $current = $sourceItem->getValue();
         }
-
-        $current = $fieldItem->getValue();
+        else {
+          $current = $fieldItem->getValue();
+        }
 
         if ($linkProperty !== NULL) {
           // Link field: update only the specified property (uri or title),
@@ -756,7 +771,14 @@ class BlockQuickEditForm extends FormBase {
             : ['value' => $pair['value']];
         }
 
-        $fieldItem->setValue($newData);
+        // For a freshly-created translation the field list is empty: append a
+        // new item instead of updating one that does not exist yet.
+        if ($fieldItem !== NULL) {
+          $fieldItem->setValue($newData);
+        }
+        else {
+          $fieldList->appendItem($newData);
+        }
 
         if (method_exists($entity, 'setNewRevision')) {
           $entity->setNewRevision(FALSE);
@@ -766,6 +788,10 @@ class BlockQuickEditForm extends FormBase {
         $saved++;
       }
       catch (\Exception $e) {
+        $logger->error('Quick Edit: exception on @id — @msg', [
+          '@id'  => $pair['id'],
+          '@msg' => $e->getMessage(),
+        ]);
         $this->messenger()->addError($this->t('Error saving "@id": @msg', [
           '@id'  => $pair['id'],
           '@msg' => $e->getMessage(),
