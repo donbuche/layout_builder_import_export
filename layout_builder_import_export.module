@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+use Drupal\block_content\BlockContentInterface;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Url;
+
+/**
+ * Implements hook_entity_operation().
+ *
+ * Adds a "Quick Edit" operation link to the block_content entity list so
+ * editors can jump directly to the Quick Edit tab from /admin/content/block
+ * without opening the canonical view first.
+ */
+function layout_builder_import_export_entity_operation(EntityInterface $entity): array {
+  $operations = [];
+
+  if (!$entity instanceof BlockContentInterface) {
+    return $operations;
+  }
+
+  if (!\Drupal::currentUser()->hasPermission('administer site configuration')) {
+    return $operations;
+  }
+
+  $operations['quick_edit'] = [
+    'title'  => t('Quick Edit'),
+    'url'    => Url::fromRoute('layout_builder_import_export.block_quick_edit', [
+      'block_content' => $entity->id(),
+    ]),
+    'weight' => 90,
+  ];
+
+  return $operations;
+}
