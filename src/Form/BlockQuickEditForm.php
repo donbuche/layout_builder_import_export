@@ -553,6 +553,32 @@ class BlockQuickEditForm extends FormBase {
       'submit_text'   => $this->saveFromText($form_state, $langcode),
       default         => NULL,
     };
+
+    // Touch the parent block_content so its 'changed' timestamp is updated.
+    // Paragraph entities are saved directly and do not propagate the change
+    // upwards, so without this the block would never appear as recently modified.
+    $blockId = $form_state->get('block_id');
+    if ($blockId) {
+      $block = $this->entityTypeManager->getStorage('block_content')->load($blockId);
+      if ($block !== NULL) {
+        // The 'changed' field is translatable — each translation has its own
+        // timestamp. Load the correct translation so the right one is updated.
+        if ($block instanceof TranslatableInterface && $block->hasTranslation($langcode)) {
+          $block = $block->getTranslation($langcode);
+        }
+        if (method_exists($block, 'setNewRevision')) {
+          $block->setNewRevision(FALSE);
+        }
+        if ($block->hasField('changed')) {
+          $block->set('changed', \Drupal::time()->getRequestTime());
+        }
+        $block->save();
+        \Drupal::logger('layout_builder_import_export')->info(
+          'Quick Edit: touched block_content @id (@lang), changed set to @ts.',
+          ['@id' => $blockId, '@lang' => $langcode, '@ts' => \Drupal::time()->getRequestTime()]
+        );
+      }
+    }
   }
 
   /**
