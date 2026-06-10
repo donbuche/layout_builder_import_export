@@ -28,6 +28,8 @@ function layout_builder_import_export_entity_operation(EntityInterface $entity):
     'title'  => t('Quick Edit'),
     'url'    => Url::fromRoute('layout_builder_import_export.block_quick_edit', [
       'block_content' => $entity->id(),
+    ], [
+      'language' => $entity->language(),
     ]),
     'weight' => 90,
   ];
